@@ -6,6 +6,7 @@ export type Profile = {
   bio: string | null
   is_driver: boolean
   is_rider: boolean
+  is_admin?: boolean
   rating: number
   rating_count: number
   created_at: string

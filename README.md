@@ -13,6 +13,7 @@ Waka is a web-based ride sharing platform that supports both **on-demand ride-ha
 - **Driver mode** — go online, view open ride requests, accept and manage trips, manage vehicle details.
 - **Real-time updates** — Supabase Realtime subscriptions for ride and carpool changes.
 - **Trip history** — combined view of ride-hailing and carpool activity.
+- **Admin panel (`/admin`)** — admin-only dashboard to view platform stats and manage users, rides, carpools, and bookings.
 - **Map-ready location input** — Nominatim/OpenStreetMap place search for pickup/destination and fare estimation.
 
 ## Tech Stack
@@ -37,6 +38,8 @@ src/
       carpools/create/            # Post a carpool trip
       history/                    # Combined history
       profile/                    # User & vehicle profile
+    admin/                        # Admin panel (admin-only)
+    api/admin/                    # Admin API routes (service role)
   components/                     # Shared UI components
   lib/supabase/                   # Supabase client (browser/server/middleware)
   lib/utils.ts                    # Helpers (fare estimate, formatting)

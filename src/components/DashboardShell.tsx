@@ -6,11 +6,11 @@ import { useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { Logo } from './Logo'
 import {
-  LayoutDashboard, Car, Navigation, Users, UserCircle, LogOut, Menu, X, PlusCircle, History
+  LayoutDashboard, Car, Navigation, Users, UserCircle, LogOut, Menu, X, PlusCircle, History, Shield
 } from 'lucide-react'
 import type { Profile } from '@/types'
 
-const navItems = [
+const baseNavItems = [
   { href: '/dashboard', label: 'Overview', icon: LayoutDashboard },
   { href: '/dashboard/rides', label: 'My Rides', icon: Navigation },
   { href: '/dashboard/carpools', label: 'Carpools', icon: Users },
@@ -41,6 +41,9 @@ export function DashboardShell({
 
   const name = profile?.full_name || email?.split('@')[0] || 'User'
   const initial = name.charAt(0).toUpperCase()
+  const navItems = profile?.is_admin
+    ? [...baseNavItems, { href: '/admin', label: 'Admin', icon: Shield }]
+    : baseNavItems
 
   const NavLinks = ({ onClick }: { onClick?: () => void }) => (
     <>

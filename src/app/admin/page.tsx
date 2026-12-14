@@ -79,6 +79,8 @@ export default function AdminPage() {
   const [error, setError] = useState('')
   const [forbidden, setForbidden] = useState(false)
   const [actionMsg, setActionMsg] = useState('')
+  const [canBootstrap, setCanBootstrap] = useState(false)
+  const [bootstrapping, setBootstrapping] = useState(false)
 
   const load = useCallback(async () => {
     setLoading(true)
@@ -91,6 +93,14 @@ export default function AdminPage() {
       }
       if (statsRes.status === 403) {
         setForbidden(true)
+        // Check if bootstrap is possible (no admins yet)
+        try {
+          const b = await fetch('/api/admin/bootstrap', { cache: 'no-store' })
+          if (b.ok) {
+            const bd = await b.json()
+            setCanBootstrap(!bd.hasAdmin)
+          }
+        } catch {}
         setLoading(false)
         return
       }
@@ -121,6 +131,25 @@ export default function AdminPage() {
   const flash = (msg: string) => {
     setActionMsg(msg)
     setTimeout(() => setActionMsg(''), 2500)
+  }
+
+  const claimAdmin = async () => {
+    setBootstrapping(true)
+    try {
+      const res = await fetch('/api/admin/bootstrap', { method: 'POST' })
+      const data = await res.json()
+      if (!res.ok) {
+        setError(data.error || 'Could not claim admin access')
+      } else {
+        setForbidden(false)
+        setCanBootstrap(false)
+        await load()
+      }
+    } catch {
+      setError('Could not claim admin access')
+    } finally {
+      setBootstrapping(false)
+    }
   }
 
   const toggleAdmin = async (user: AdminUser) => {
@@ -182,12 +211,24 @@ export default function AdminPage() {
           </div>
           <h1 className="font-serif text-3xl text-ink mb-3">Access denied</h1>
           <p className="text-ink/65 mb-6">This page is for administrators only. If you should have access, ask an admin to grant your account admin permissions.</p>
-          <div className="space-y-3 text-sm text-left bg-mist/60 rounded-2xl p-4 mb-6">
-            <p className="font-medium text-ink">To make yourself an admin (run in Supabase SQL Editor):</p>
-            <code className="block text-xs bg-white border border-line rounded-lg p-3 text-ink/80 overflow-x-auto">
-              update public.profiles set is_admin = true where id = (select id from auth.users where email = &apos;YOUR_EMAIL&apos;);
-            </code>
-          </div>
+          {canBootstrap ? (
+            <div className="space-y-4 mb-6">
+              <div className="rounded-2xl bg-emerald-50 border border-emerald-200 p-4 text-sm text-emerald-800 text-left">
+                <p className="font-semibold mb-1">First-time setup</p>
+                <p>No admin exists yet. Since you&apos;re logged in, you can claim the first admin account now.</p>
+              </div>
+              <button onClick={claimAdmin} disabled={bootstrapping} className="btn-primary w-full justify-center">
+                <Shield size={18} /> {bootstrapping ? 'Setting up...' : 'Claim admin access'}
+              </button>
+            </div>
+          ) : (
+            <div className="space-y-3 text-sm text-left bg-mist/60 rounded-2xl p-4 mb-6">
+              <p className="font-medium text-ink">To get admin access (run in Supabase SQL Editor):</p>
+              <code className="block text-xs bg-white border border-line rounded-lg p-3 text-ink/80 overflow-x-auto">
+                update public.profiles set is_admin = true where id = (select id from auth.users where email = &apos;YOUR_EMAIL&apos;);
+              </code>
+            </div>
+          )}
           <Link href="/dashboard" className="btn-primary inline-flex">
             <ArrowLeft size={18} /> Back to dashboard
           </Link>
